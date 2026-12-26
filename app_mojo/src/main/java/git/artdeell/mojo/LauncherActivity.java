@@ -62,12 +62,11 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            if(mFragmentView != null && f.getId() == mFragmentView.getId()) {
-                mFragmentView.setBackgroundColor(f instanceof MainMenuFragment
-                        ? 0 : ContextCompat.getColor(getBaseContext(), R.color.background_app));
-            }
-            mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
-                    ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
+            if(f.getId() != mFragmentView.getId()) return;
+            boolean home = f instanceof MainMenuFragment;
+            findViewById(R.id.hero_view).setVisibility(home ? View.VISIBLE : View.GONE);
+            mFragmentView.setBackgroundColor(home ? 0 : ContextCompat.getColor(getBaseContext(), R.color.background_app));
+            mSettingsButton.setImageResource(home ? R.drawable.ic_px_menu : R.drawable.ic_px_home);
         }
     };
 
@@ -96,7 +95,7 @@ public class LauncherActivity extends BaseActivity {
         if(manager.isStateSaved()) return;
         Fragment fragment = manager.findFragmentById(mFragmentView.getId());
         if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
+            ((MainMenuFragment) fragment).toggleMenu();
         } else{
             // The setting button doubles as a home button now
             Tools.backToMainMenu(this);
@@ -151,12 +150,12 @@ public class LauncherActivity extends BaseActivity {
     };
     @Override
     protected boolean shouldIgnoreNotch() {
-        return getResources().getConfiguration().orientation == ORIENTATION_PORTRAIT;
+        return true;
     }
 
     @Override
     public boolean setFullscreen() {
-        return false;
+        return true;
     }
 
     @Override

@@ -4,14 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:background="@color/background_app">
 
-    <ImageView
+    <com.kdt.mcgui.HeroView
+        android:id="@+id/hero_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/bg_home"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -19,6 +17,7 @@
 
     <com.kdt.mcgui.AccountSpinner
         android:id="@+id/account_spinner"
+        android:layout_marginStart="@dimen/_16sdp"
         android:layout_width="@dimen/_180sdp"
         android:layout_height="@dimen/_42sdp"
 
@@ -30,10 +29,12 @@
 
     <ImageButton
         android:id="@+id/setting_button"
+        android:layout_marginEnd="@dimen/_16sdp"
+        android:padding="@dimen/_10sdp"
         android:layout_width="@dimen/_52sdp"
         android:layout_height="@dimen/_42sdp"
-        android:background="?attr/selectableItemBackground"
-        android:src="@drawable/ic_px_sliders"
+        android:background="@drawable/px_panel"
+        android:src="@drawable/ic_px_menu"
         android:scaleType="fitCenter"
 
         app:layout_constraintEnd_toEndOf="parent"

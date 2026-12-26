@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Toast;
@@ -20,6 +21,8 @@ import com.kdt.mcgui.ProgressLayout;
 import com.kdt.mcgui.mcVersionSpinner;
 
 import git.artdeell.mojo.CustomControlsActivity;
+import git.artdeell.mojo.LauncherActivity;
+import git.artdeell.mojo.prefs.screens.LauncherPreferenceFragment;
 import git.artdeell.mojo.R;
 
 import git.artdeell.mojo.Tools;
@@ -36,6 +39,7 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private ViewGroup mMenuPanel;
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -48,7 +52,6 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Button mNewsButton = view.findViewById(R.id.news_button);
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
         Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
@@ -58,7 +61,9 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
+        mMenuPanel = view.findViewById(R.id.menu_panel);
+        view.findViewById(R.id.menu_settings_button).setOnClickListener(v -> Tools.swapFragment(requireActivity(),
+                LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
@@ -70,10 +75,28 @@ public class MainMenuFragment extends Fragment {
         mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
 
 
-        mNewsButton.setOnLongClickListener((v)->{
+        mCustomControlButton.setOnLongClickListener((v)->{
             Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
             return true;
         });
+    }
+
+    /** Shows or hides the menu, one item after another */
+    public void toggleMenu() {
+        if(mMenuPanel == null) return;
+        boolean show = mMenuPanel.getChildAt(0).getVisibility() != View.VISIBLE;
+        for(int i = 0; i < mMenuPanel.getChildCount(); i++) {
+            View item = mMenuPanel.getChildAt(i);
+            item.animate().cancel();
+            if(!show) {
+                item.setVisibility(View.GONE);
+                continue;
+            }
+            item.setVisibility(View.VISIBLE);
+            item.setAlpha(0);
+            item.setTranslationX(item.getResources().getDisplayMetrics().density * 60);
+            item.animate().alpha(1).translationX(0).setStartDelay(i * 70L).setDuration(180).start();
+        }
     }
 
     private void openGameDirectory(Context context) {
