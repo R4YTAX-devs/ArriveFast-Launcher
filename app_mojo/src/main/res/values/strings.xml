@@ -572,4 +572,5 @@
     <string name="home_subtitle" translatable="false">JAVA EDITION</string>
     <string name="home_tab_settings" translatable="false">Settings</string>
     <string name="account_window_title" translatable="false">ADD ACCOUNT</string>
+    <string name="skip_transition" translatable="false">SKIP &gt;&gt;</string>
 </resources>

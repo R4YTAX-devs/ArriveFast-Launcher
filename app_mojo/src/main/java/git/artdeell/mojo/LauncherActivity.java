@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.system.Os;
 import android.view.View;
+import com.kdt.mcgui.HeroView;
 import git.artdeell.mojo.fragments.LocalLoginFragment;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
@@ -67,6 +68,7 @@ public class LauncherActivity extends BaseActivity {
             if(f.getId() != mFragmentView.getId()) return;
             boolean home = f instanceof MainMenuFragment;
             showAsWindow(f, !home);
+            if(home) ((HeroView) findViewById(R.id.hero_view)).paint(findViewById(android.R.id.content));
             mSettingsButton.setImageResource(home ? R.drawable.ic_px_menu : R.drawable.ic_px_home);
         }
     };
@@ -176,6 +178,7 @@ public class LauncherActivity extends BaseActivity {
 
         getWindow().setBackgroundDrawable(null);
         bindViews();
+        setUpTransition();
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
@@ -355,5 +358,22 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView.setScaleX(window ? 0.94f : 1);
         mFragmentView.setScaleY(window ? 0.94f : 1);
         if(window) mFragmentView.animate().alpha(1).scaleX(1).scaleY(1).setDuration(180).start();
+    }
+
+    /** Hides every button while the player falls into another version's art */
+    private void setUpTransition() {
+        HeroView hero = findViewById(R.id.hero_view);
+        View skip = findViewById(R.id.skip_button);
+        skip.setOnClickListener(v -> hero.skip());
+        hero.setListener(running -> {
+            View[] controls = {mFragmentView, findViewById(R.id.account_spinner), findViewById(R.id.setting_button)};
+            for(View control : controls) {
+                control.animate().cancel();
+                control.setVisibility(running ? View.INVISIBLE : View.VISIBLE);
+                control.setAlpha(running ? 1 : 0);
+                if(!running) control.animate().alpha(1).setDuration(250).start();
+            }
+            skip.setVisibility(running ? View.VISIBLE : View.GONE);
+        });
     }
 }

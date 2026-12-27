@@ -79,7 +79,9 @@ public class mcVersionSpinner extends ExtendedTextView {
     public void setSelection(int position){
         if(mListView != null) mListView.setSelection(position);
         mProfileAdapter.setView(this, position, false);
-        setBackgroundResource(R.drawable.px_panel_up);
+        Object selected = mProfileAdapter.getItem(position);
+        HeroView hero = getRootView().findViewById(R.id.hero_view);
+        if(hero != null && selected instanceof DisplayInstance) hero.setVersion(((DisplayInstance) selected).versionId);
         mSelectedIndex = position;
         mProfileAdapter.applySelectionIndex(mSelectedIndex);
     }

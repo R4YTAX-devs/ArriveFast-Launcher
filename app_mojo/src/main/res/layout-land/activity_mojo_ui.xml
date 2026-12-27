@@ -75,4 +75,19 @@
 
 
 
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/skip_button"
+        android:layout_width="@dimen/_64sdp"
+        android:layout_height="@dimen/_30sdp"
+        android:layout_margin="@dimen/_14sdp"
+        android:background="@drawable/px_panel"
+        android:fontFamily="@font/minecraft_ten"
+        android:text="@string/skip_transition"
+        android:textColor="#FFFFFF"
+        android:textSize="@dimen/_10ssp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
