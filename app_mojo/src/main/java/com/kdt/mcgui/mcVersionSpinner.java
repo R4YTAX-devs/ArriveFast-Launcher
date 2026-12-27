@@ -81,7 +81,10 @@ public class mcVersionSpinner extends ExtendedTextView {
         mProfileAdapter.setView(this, position, false);
         Object selected = mProfileAdapter.getItem(position);
         HeroView hero = getRootView().findViewById(R.id.hero_view);
-        if(hero != null && selected instanceof DisplayInstance) hero.setVersion(((DisplayInstance) selected).versionId);
+        if(hero != null && selected instanceof DisplayInstance) {
+            DisplayInstance instance = (DisplayInstance) selected;
+            hero.setInstance(instance.name, instance.versionId);
+        }
         mSelectedIndex = position;
         mProfileAdapter.applySelectionIndex(mSelectedIndex);
     }

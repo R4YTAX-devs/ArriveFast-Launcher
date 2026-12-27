@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.system.Os;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import com.kdt.mcgui.HeroView;
 import git.artdeell.mojo.fragments.LocalLoginFragment;
 import android.view.ViewGroup;
@@ -366,14 +367,24 @@ public class LauncherActivity extends BaseActivity {
         View skip = findViewById(R.id.skip_button);
         skip.setOnClickListener(v -> hero.skip());
         hero.setListener(running -> {
-            View[] controls = {mFragmentView, findViewById(R.id.account_spinner), findViewById(R.id.setting_button)};
-            for(View control : controls) {
-                control.animate().cancel();
-                control.setVisibility(running ? View.INVISIBLE : View.VISIBLE);
-                control.setAlpha(running ? 1 : 0);
-                if(!running) control.animate().alpha(1).setDuration(250).start();
-            }
+            // The animation is lifted over everything, downloads included, and takes all touches
+            float density = getResources().getDisplayMetrics().density;
+            hero.setElevation(running ? 100 * density : 0);
+            hero.setClickable(running);
+            skip.setElevation(running ? 101 * density : 0);
             skip.setVisibility(running ? View.VISIBLE : View.GONE);
+            if(running) return;
+            int[] ids = {R.id.home_title, R.id.home_subtitle, R.id.play_button, R.id.mc_version_spinner,
+                    R.id.edit_profile_button, R.id.account_spinner, R.id.setting_button};
+            for(int k = 0; k < ids.length; k++) {
+                View control = findViewById(ids[k]);
+                if(control == null) continue;
+                control.animate().cancel();
+                control.setScaleX(0);
+                control.setScaleY(0);
+                control.animate().scaleX(1).scaleY(1).setStartDelay(k * 80L).setDuration(380)
+                        .setInterpolator(new OvershootInterpolator(2.2f)).start();
+            }
         });
     }
 }
