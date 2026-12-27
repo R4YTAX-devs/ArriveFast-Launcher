@@ -3,13 +3,11 @@ package com.kdt.mcgui;
 import android.content.Context;
 import android.graphics.*;
 import android.util.AttributeSet;
-import android.view.MotionEvent;
 import android.view.View;
 
 import java.io.*;
 import java.net.URL;
 import java.util.*;
-import java.util.zip.*;
 
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.Tools;
@@ -26,12 +24,10 @@ public class HeroView extends View {
     private final Paint mSoft = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Matrix mMatrix = new Matrix();
     private final ColorFilter[] mShades = new ColorFilter[32];
-    private final Bitmap mBackground, mChest;
+    private final Bitmap mBackground, mChest, mSteve;
     private volatile Bitmap mSkin;
     private volatile String mSkinKey;
     private final List<Part> mParts = new ArrayList<>();
-    private float mLookX, mLookY, mTargetX, mTargetY;
-    private boolean mTouching;
     private long mStart = System.currentTimeMillis();
 
     private static class Face {
@@ -52,7 +48,10 @@ public class HeroView extends View {
         options.inScaled = false;
         mBackground = BitmapFactory.decodeResource(getResources(), R.drawable.bg_home, options);
         mChest = BitmapFactory.decodeResource(getResources(), R.drawable.hero_chest, options);
-        mSkin = BitmapFactory.decodeResource(getResources(), R.drawable.skin_default, options);
+        mSteve = BitmapFactory.decodeResource(getResources(), R.drawable.skin_default, options);
+        mSkin = mSteve;
+        // Newer Android filters bitmaps by default, which blurs skin pixels
+        mPaint.setFilterBitmap(false);
         for(int i = 0; i < mShades.length; i++) {
             float light = 0.5f + 0.6f * i / (mShades.length - 1);
             int mul = Color.rgb(clamp(255 * light), clamp(232 * light), clamp(218 * light));
@@ -70,7 +69,7 @@ public class HeroView extends View {
         if(hasWindowFocus) loadSkin();
     }
 
-    /** Order: skin.png chosen by the user, the account skin, Steve from a downloaded game, bundled skin */
+    /** Order: skin.png chosen by the user, the account skin, the bundled Steve */
     private void loadSkin() {
         new Thread(() -> {
             try {
@@ -82,47 +81,21 @@ public class HeroView extends View {
                 if(key.equals(mSkinKey)) return;
                 Bitmap skin = null;
                 if(custom.exists()) skin = BitmapFactory.decodeFile(custom.getAbsolutePath());
-                if(skin == null && online) {
+                else if(online) {
                     try (InputStream in = new URL(String.format(account.authType.skinUrl, account.username)).openStream()) {
                         skin = BitmapFactory.decodeStream(in);
                     } catch (IOException ignored) {}
                 }
-                if(skin == null) skin = findSteve();
-                if(skin == null || skin.getWidth() % 64 != 0) return;
-                mSkin = skin;
-                mSkinKey = key;
+                boolean loaded = skin != null && skin.getWidth() % 64 == 0;
+                mSkin = loaded ? skin : mSteve;
+                // A failed download is tried again the next time the window gets focus
+                if(loaded || key.equals("steve")) mSkinKey = key;
+                else mSkinKey = null;
                 postInvalidate();
             } catch (Exception ignored) {
                 // Keep the current skin
             }
         }).start();
-    }
-
-    private Bitmap findSteve() {
-        File[] versions = new File(String.valueOf(Tools.DIR_HOME_VERSION)).listFiles();
-        if(versions == null) return null;
-        for(File version : versions) {
-            File jar = new File(version, version.getName() + ".jar");
-            if(!jar.exists()) continue;
-            try (ZipFile zip = new ZipFile(jar)) {
-                ZipEntry entry = zip.getEntry("assets/minecraft/textures/entity/player/wide/steve.png");
-                if(entry == null) entry = zip.getEntry("assets/minecraft/textures/entity/steve.png");
-                if(entry == null) continue;
-                try (InputStream in = zip.getInputStream(entry)) {
-                    return BitmapFactory.decodeStream(in);
-                }
-            } catch (IOException ignored) {}
-        }
-        return null;
-    }
-
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        int action = event.getActionMasked();
-        mTouching = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
-        mTargetX = Math.max(-1, Math.min(1, event.getX() / getWidth() * 2 - 1));
-        mTargetY = Math.max(-1, Math.min(1, event.getY() / getHeight() * 2 - 1));
-        return true;
     }
 
     /**
@@ -206,8 +179,6 @@ public class HeroView extends View {
         float yaw = 10 + (float) (Math.sin(t * 0.55f) * 16 + Math.sin(t * 0.23f) * 8);
         float pitch = 8 + (float) Math.sin(t * 0.8f) * 4;
         float roll = 14 - 5 * (float) Math.sin(t * 0.4f);
-        yaw += (mLookX * 35 - yaw) * Math.abs(mLookX);
-        pitch += mLookY * 18;
 
         float[] neck = {0, breathe, 0};
         float[] head = {0, 4, 0};
@@ -261,8 +232,6 @@ public class HeroView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         float t = (System.currentTimeMillis() - mStart) / 1000f;
-        mLookX += ((mTouching ? mTargetX : 0) - mLookX) * 0.08f;
-        mLookY += ((mTouching ? mTargetY : 0) - mLookY) * 0.08f;
 
         // Slow camera drift. Everything shares one transform so the player stays in place on the art.
         float zoom = 1.025f + 0.012f * (float) Math.sin(t * 0.25f);

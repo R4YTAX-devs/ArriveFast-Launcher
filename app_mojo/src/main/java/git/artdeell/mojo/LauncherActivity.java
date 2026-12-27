@@ -10,6 +10,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.system.Os;
 import android.view.View;
+import git.artdeell.mojo.fragments.LocalLoginFragment;
+import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.Toast;
 
@@ -64,8 +66,7 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             if(f.getId() != mFragmentView.getId()) return;
             boolean home = f instanceof MainMenuFragment;
-            findViewById(R.id.hero_view).setVisibility(home ? View.VISIBLE : View.GONE);
-            mFragmentView.setBackgroundColor(home ? 0 : ContextCompat.getColor(getBaseContext(), R.color.background_app));
+            showAsWindow(f, !home);
             mSettingsButton.setImageResource(home ? R.drawable.ic_px_menu : R.drawable.ic_px_home);
         }
     };
@@ -330,5 +331,29 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mProgressLayout = findViewById(R.id.progress_layout);
+    }
+
+    /** Every screen except home is a floating window over the animated background */
+    private void showAsWindow(Fragment fragment, boolean window) {
+        float density = getResources().getDisplayMetrics().density;
+        boolean small = fragment instanceof SelectAuthFragment || fragment instanceof LocalLoginFragment;
+        findViewById(R.id.window_dim).setVisibility(window ? View.VISIBLE : View.GONE);
+
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mFragmentView.getLayoutParams();
+        int side = window ? (int) ((small ? 190 : 32) * density) : 0;
+        int edge = window ? (int) (8 * density) : 0;
+        params.setMargins(side, edge, side, edge);
+        mFragmentView.setLayoutParams(params);
+
+        if(window) mFragmentView.setBackgroundResource(R.drawable.px_panel_up);
+        else mFragmentView.setBackground(null);
+        int frame = window ? (int) (6 * density) : 0;
+        mFragmentView.setPadding(frame, frame, frame, frame);
+
+        mFragmentView.animate().cancel();
+        mFragmentView.setAlpha(window ? 0 : 1);
+        mFragmentView.setScaleX(window ? 0.94f : 1);
+        mFragmentView.setScaleY(window ? 0.94f : 1);
+        if(window) mFragmentView.animate().alpha(1).scaleX(1).scaleY(1).setDuration(180).start();
     }
 }

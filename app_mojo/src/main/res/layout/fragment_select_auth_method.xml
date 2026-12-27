@@ -1,50 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app"
-    android:paddingHorizontal="@dimen/fragment_padding_medium">
-    <androidx.constraintlayout.widget.ConstraintLayout
-        xmlns:tools="http://schemas.android.com/tools"
+    android:fillViewport="true">
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:background="@drawable/background_card"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingVertical="@dimen/padding_extra_extra_large">
+        android:padding="@dimen/_16sdp">
 
-        <com.kdt.mcgui.MineButton
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/minecraft_ten"
+            android:text="@string/account_window_title"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_18ssp" />
+
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/button_microsoft_authentication"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="@font/minecraft_ten"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/px_green"
             android:text="@string/auth_select_microsoft"
-            android:textSize="@dimen/_12ssp"
-            android:layout_marginHorizontal="@dimen/_25sdp"
-            android:layout_marginBottom="@dimen/_20sdp"
-            app:layout_constraintTop_toTopOf="parent"
-            />
+            android:textSize="@dimen/_12ssp" />
 
-        <com.kdt.mcgui.MineButton
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/button_elyby_authentication"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="@font/minecraft_ten"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/px_panel"
             android:text="@string/auth_select_elyby"
-            android:textSize="@dimen/_12ssp"
-            android:layout_marginHorizontal="@dimen/_25sdp"
-            android:layout_marginTop="@dimen/_20sdp"
-            app:layout_constraintTop_toBottomOf="@+id/button_microsoft_authentication" />
+            android:textSize="@dimen/_12ssp" />
 
-        <com.kdt.mcgui.MineButton
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/button_local_authentication"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="@font/minecraft_ten"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/px_panel"
             android:text="@string/auth_select_local"
-            android:textSize="@dimen/_12ssp"
-            android:layout_marginHorizontal="@dimen/_25sdp"
-            android:layout_marginTop="@dimen/_20sdp"
-            app:layout_constraintTop_toBottomOf="@+id/button_elyby_authentication" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</FrameLayout>
+            android:textSize="@dimen/_12ssp" />
+    </LinearLayout>
+</ScrollView>
